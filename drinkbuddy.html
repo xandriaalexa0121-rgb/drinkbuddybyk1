@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Drink Buddy — Hydration Tracker</title>
+  <style>
+    :root {
+      --pink-50: #fff5f8;
+      --pink-100: #ffe4ee;
+      --pink-200: #ffc6dc;
+      --pink-400: #ff7aa8;
+      --pink-500: #f4538a;
+      --pink-600: #d93870;
+      --mint-100: #e0f7f4;
+      --mint-500: #2bbbad;
+      --cream: #fffdf9;
+      --ink: #2b242c;
+      --muted: #766b78;
+      --card: #ffffff;
+      --border: #f3dce5;
+      --shadow: 0 10px 25px rgba(244, 83, 138, 0.12);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(180deg, #ffeef4 0%, #fff9fb 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--cream);
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 22px 18px 92px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #splash-screen.active {
+      padding: 32px 24px;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: radial-gradient(circle at top, #ffd9e8 0%, #fff6f9 65%);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Logo & Typography */
+    .logo-wrap {
+      width: 150px;
+      height: 150px;
+      margin-bottom: 18px;
+      filter: drop-shadow(0 12px 20px rgba(244, 83, 138, 0.22));
+    }
+
+    .brand-title {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--pink-600);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    h2.step-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    p.step-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    /* Form Controls */
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="time"],
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--pink-50);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--pink-500);
+      background: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* Choice Chips & Cards */
+    .chip-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 15px;
+      padding: 11px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip-btn.selected {
+      background: var(--pink-100);
+      border-color: var(--pink-500);
+      color: var(--pink-600);
+    }
+
+    .role-card {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .role-card .emoji {
+      font-size: 22px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .role-card .name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .role-card .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .role-card.selected {
+      background: var(--pink-100);
+      border-color: var(--pink-500);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--pink-400), var(--pink-600));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(217, 56, 112, 0.28);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--pink-600);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Dashboard Ring & Stats */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .greeting {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .badge-role {
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--pink-100);
+      color: var(--pink-600);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-hero {
+      text-align: center;
+      padding: 18px 14px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin: 0 auto 12px;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-pct {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--pink-600);
+    }
+
+    .ring-ml {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .quick-btn {
+      background: var(--pink-50);
+      border: 1.5px solid var(--pink-200);
+      border-radius: 14px;
+      padding: 10px 4px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--pink-600);
+      cursor: pointer;
+    }
+
+    .quick-btn:active {
+      background: var(--pink-200);
+    }
+
+    .tip-box {
+      background: var(--mint-100);
+      color: #165c55;
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-top: 12px;
+      text-align: left;
+    }
+
+    /* Schedule List */
+    .schedule-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--pink-50);
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .schedule-item.done {
+      background: #eefbf9;
+      border-color: #bfece6;
+    }
+
+    .sched-time {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--pink-600);
+    }
+
+    .sched-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .check-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--pink-500);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .schedule-item.done .check-btn {
+      background: var(--mint-500);
+    }
+
+    /* Bar Chart */
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 150px;
+      padding-top: 16px;
+      gap: 8px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 28px;
+      background: linear-gradient(180deg, var(--pink-400), var(--pink-600));
+      border-radius: 10px 10px 4px 4px;
+      min-height: 6px;
+      transition: height 0.3s ease;
+    }
+
+    .bar-val {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .bar-day {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* Log History Items */
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+    }
+
+    .log-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-top: 1.5px solid var(--border);
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px 10px;
+      z-index: 20;
+    }
+
+    .bottom-nav.visible {
+      display: grid;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--pink-600);
+    }
+
+    .nav-btn span.ico {
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. SPLASH SCREEN -->
+    <section id="splash-screen" class="screen active">
+      <div class="logo-wrap">
+        <!-- Cute Pink Tumbler + Carabiner SVG Logo -->
+        <svg viewBox="0 0 180 180" width="150" height="150" xmlns="http://www.w3.org/2000/svg">
+          <!-- Carabiner Clip on Right -->
+          <path d="M126 54 C148 54, 152 84, 130 92 L123 84 C136 79, 134 64, 123 63 Z" fill="#d93870"/>
+          <rect x="116" y="54" width="14" height="10" rx="5" fill="#ff9ec0"/>
+          <!-- Straw -->
+          <rect x="84" y="14" width="12" height="26" rx="6" fill="#ff7aa8"/>
+          <!-- Lid -->
+          <rect x="52" y="36" width="76" height="16" rx="8" fill="#f4538a"/>
+          <rect x="48" y="48" width="84" height="10" rx="5" fill="#ff9ec0"/>
+          <!-- Tumbler Body -->
+          <path d="M54 58 L126 58 L118 152 C117 160, 111 165, 103 165 L77 165 C69 165, 63 160, 62 152 Z" fill="#ffc6dc" stroke="#f4538a" stroke-width="4"/>
+          <!-- Water Wave Inside -->
+          <path d="M59 108 Q75 100, 90 108 T121 108 L118 152 C117 159, 111 163, 103 163 L77 163 C69 163, 63 159, 62 152 Z" fill="#7ce0d6" opacity="0.75"/>
+          <!-- Cute Face -->
+          <circle cx="77" cy="92" r="4.5" fill="#2b242c"/>
+          <circle cx="103" cy="92" r="4.5" fill="#2b242c"/>
+          <circle cx="69" cy="99" r="4" fill="#ff7aa8" opacity="0.6"/>
+          <circle cx="111" cy="99" r="4" fill="#ff7aa8" opacity="0.6"/>
+          <path d="M84 97 Q90 104, 96 97" fill="none" stroke="#2b242c" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Drink Buddy</h1>
+      <p class="brand-sub">Teman harianmu biar nggak lupa minum air putih, disesuaikan dengan jadwal tidur & aktivitasmu.</p>
+      <button class="btn-primary" onclick="startOnboarding()">Mulai Sekarang</button>
+    </section>
+
+    <!-- 2. ONBOARDING STEP 1: PROFILE -->
+    <section id="step1-screen" class="screen">
+      <h2 class="step-title">Kenalan Dulu Yuk!</h2>
+      <p class="step-desc">Data ini dipakai untuk menghitung kebutuhan cairan tubuhmu secara personal.</p>
+
+      <div class="card">
+        <div class="field">
+          <label for="inp-name">Nama Panggilan</label>
+          <input type="text" id="inp-name" placeholder="Contoh: Alya" />
+        </div>
+
+        <div class="grid-2 field">
+          <div>
+            <label for="inp-age">Usia (tahun)</label>
+            <input type="number" id="inp-age" min="8" max="90" value="16" />
+          </div>
+          <div>
+            <label for="inp-gender">Gender</label>
+            <select id="inp-gender">
+              <option value="female">Perempuan</option>
+              <option value="male">Laki-laki</option>
+              <option value="other">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2 field">
+          <div>
+            <label for="inp-weight">Berat Badan (kg)</label>
+            <input type="number" id="inp-weight" min="25" max="200" value="52" />
+          </div>
+          <div>
+            <label for="inp-height">Tinggi Badan (cm)</label>
+            <input type="number" id="inp-height" min="100" max="230" value="160" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inp-country">Negara</label>
+          <select id="inp-country">
+            <option value="Indonesia">Indonesia (Iklim Tropis)</option>
+            <option value="Malaysia">Malaysia</option>
+            <option value="Singapura">Singapura</option>
+            <option value="Jepang">Jepang</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Minuman favorit selain air putih (bisa pilih lebih dari 1)</label>
+          <div class="grid-3" id="fav-drinks-group">
+            <button type="button" class="chip-btn" data-drink="Teh" onclick="toggleDrink(this)">🍵 Teh</button>
+            <button type="button" class="chip-btn" data-drink="Kopi" onclick="toggleDrink(this)">☕ Kopi</button>
+            <button type="button" class="chip-btn" data-drink="Sweets" onclick="toggleDrink(this)">🧋 Sweets</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="goToStep2()">Lanjut ke Ritme Harian</button>
+    </section>
+
+    <!-- 3. ONBOARDING STEP 2: SLEEP & DAILY RHYTHM -->
+    <section id="step2-screen" class="screen">
+      <h2 class="step-title">Ritme & Aktivitas Harian</h2>
+      <p class="step-desc">Jadwal minum otomatis menyesuaikan jam bangun, jam tidur, dan waktu istirahatmu.</p>
+
+      <div class="card">
+        <div class="grid-2 field">
+          <div>
+            <label for="inp-wake">Rata-rata Jam Bangun</label>
+            <input type="time" id="inp-wake" value="06:00" />
+          </div>
+          <div>
+            <label for="inp-sleep">Rata-rata Jam Tidur</label>
+            <input type="time" id="inp-sleep" value="22:00" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Status / Aktivitas Utama</label>
+          <div class="grid-2" id="role-group">
+            <div class="role-card selected" data-role="Pelajar" onclick="selectRole(this)">
+              <span class="emoji">🎒</span>
+              <div class="name">Pelajar</div>
+              <div class="hint">Biasanya 1–2x istirahat</div>
+            </div>
+            <div class="role-card" data-role="Mahasiswa" onclick="selectRole(this)">
+              <span class="emoji">🎓</span>
+              <div class="name">Mahasiswa</div>
+              <div class="hint">Jadwal kuliah dinamis</div>
+            </div>
+            <div class="role-card" data-role="Worker" onclick="selectRole(this)">
+              <span class="emoji">💼</span>
+              <div class="name">Worker</div>
+              <div class="hint">Umumnya 1x break utama</div>
+            </div>
+            <div class="role-card" data-role="Atlet" onclick="selectRole(this)">
+              <span class="emoji">🏃‍♀️</span>
+              <div class="name">Atlet</div>
+              <div class="hint">Butuh hidrasi ekstra</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 field">
+          <div>
+            <label for="inp-breaks">Frekuensi Istirahat (9–5)</label>
+            <select id="inp-breaks">
+              <option value="1">1 kali istirahat</option>
+              <option value="2" selected>2 kali istirahat</option>
+              <option value="3">3 kali istirahat</option>
+              <option value="4">4+ kali (aktif)</option>
+            </select>
+          </div>
+          <div>
+            <label for="inp-break-mins">Total Durasi Break (menit)</label>
+            <input type="number" id="inp-break-mins" min="10" max="240" value="45" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <button class="btn-secondary" onclick="showScreen('step1-screen')">Kembali</button>
+        <button class="btn-primary" onclick="finishSetup()">Hitung Targetku</button>
+      </div>
+    </section>
+
+    <!-- 4. DASHBOARD TODAY -->
+    <section id="today-screen" class="screen">
+      <div class="top-bar">
+        <div>
+          <div class="greeting" id="dash-greeting">Halo, Buddy!</div>
+          <div style="font-size: 12px; color: var(--muted);" id="dash-sleep-info">Aktif 06:00 – 22:00</div>
+        </div>
+        <span class="badge-role" id="dash-role-badge">Pelajar</span>
+      </div>
+
+      <div class="card progress-hero">
+        <div class="ring-wrap">
+          <svg width="170" height="170" viewBox="0 0 170 170">
+            <circle cx="85" cy="85" r="72" fill="none" stroke="#ffe4ee" stroke-width="14" />
+            <circle id="progress-ring" cx="85" cy="85" r="72" fill="none" stroke="#f4538a" stroke-width="14"
+              stroke-linecap="round" stroke-dasharray="452.39" stroke-dashoffset="452.39"
+              transform="rotate(-90 85 85)" />
+          </svg>
+          <div class="ring-center">
+            <div class="ring-pct" id="dash-pct">0%</div>
+            <div class="ring-ml" id="dash-ml">0 / 2000 ml</div>
+          </div>
+        </div>
+
+        <div style="font-size: 13px; font-weight: 700; color: var(--ink);">Tambah Catatan Minum Air Putih</div>
+        <div class="quick-grid">
+          <button class="quick-btn" onclick="addWater(150)">+150ml</button>
+          <button class="quick-btn" onclick="addWater(250)">+250ml</button>
+          <button class="quick-btn" onclick="addWater(500)">+500ml</button>
+          <button class="quick-btn" onclick="addCustomWater()">+Custom</button>
+        </div>
+
+        <div class="tip-box" id="smart-tip">
+          💡 Minum bertahap sesuai jam pengingat membantu tubuhmu tetap fokus.
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:14.5px;">Jadwal Minum Pintar Hari Ini</strong>
+          <span style="font-size:11.5px; color:var(--pink-600); font-weight:700;" id="next-reminder-badge">Sesuai jam tidur</span>
+        </div>
+        <div id="schedule-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. CHART & HISTORY SCREEN -->
+    <section id="stats-screen" class="screen">
+      <h2 class="step-title">Grafik & Riwayat Minum</h2>
+      <p class="step-desc">Pantau konsistensi target harianmu selama 7 hari terakhir.</p>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:14px;">Progres 7 Hari Terakhir</strong>
+          <span style="font-size:12px; color:var(--muted);" id="chart-target-label">Target: 2000 ml</span>
+        </div>
+        <div class="chart-bars" id="weekly-chart"></div>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:14px; display:block; margin-bottom:8px;">Catatan Minum Hari Ini</strong>
+        <div id="today-logs-list"></div>
+      </div>
+    </section>
+
+    <!-- 6. PROFILE & DEVELOPER DATA SCREEN -->
+    <section id="profile-screen" class="screen">
+      <h2 class="step-title">Profil & Data Aplikasi</h2>
+      <p class="step-desc">Ubah pengaturan personal atau kelola data penyimpanan lokalmu.</p>
+
+      <div class="card" id="profile-summary-card"></div>
+
+      <div class="card">
+        <strong style="font-size:14px; display:block; margin-bottom:10px;">Kontrol Developer & Data</strong>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <button class="btn-secondary" onclick="editProfile()">✏️ Edit Profil & Ritme Tidur</button>
+          <button class="btn-secondary" onclick="exportDataJSON()">📤 Export Data JSON (Presentasi)</button>
+          <button class="btn-secondary" style="color:#c62828; border-color:#ffcdd2;" onclick="resetAllData()">🗑️ Reset Semua Data</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-btn active" data-target="today-screen" onclick="switchTab(this)">
+        <span class="ico">💧</span>
+        <span>Hari Ini</span>
+      </button>
+      <button class="nav-btn" data-target="stats-screen" onclick="switchTab(this)">
+        <span class="ico">📊</span>
+        <span>Grafik</span>
+      </button>
+      <button class="nav-btn" data-target="profile-screen" onclick="switchTab(this)">
+        <span class="ico">🩷</span>
+        <span>Profil</span>
+      </button>
+      <button class="nav-btn" onclick="addWater(250)">
+        <span class="ico">➕</span>
+        <span>+250ml</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'drink_buddy_data_v1';
+
+    let appState = {
+      onboarded: false,
+      profile: {
+        name: '',
+        age: 16,
+        gender: 'female',
+        weight: 52,
+        height: 160,
+        country: 'Indonesia',
+        favoriteDrinks: []
+      },
+      rhythm: {
+        wakeTime: '06:00',
+        sleepTime: '22:00',
+        role: 'Pelajar',
+        breaksCount: 2,
+        breakMinutes: 45
+      },
+      dailyTargetMl: 2000,
+      schedule: [],
+      logsByDate: {}
+    };
+
+    function getTodayKey() {
+      const now = new Date();
+      return now.toISOString().split('T')[0];
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          appState = JSON.parse(saved);
+        } catch (e) {
+          console.error('Gagal memuat data:', e);
+        }
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+
+      const nav = document.getElementById('bottom-nav');
+      const mainScreens = ['today-screen', 'stats-screen', 'profile-screen'];
+      if (mainScreens.includes(screenId)) {
+        nav.classList.add('visible');
+      } else {
+        nav.classList.remove('visible');
+      }
+    }
+
+    function switchTab(btn) {
+      const target = btn.getAttribute('data-target');
+      if (!target) return;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      showScreen(target);
+      renderAll();
+    }
+
+    function startOnboarding() {
+      if (appState.onboarded) {
+        showScreen('today-screen');
+        renderAll();
+      } else {
+        showScreen('step1-screen');
+      }
+    }
+
+    function toggleDrink(btn) {
+      btn.classList.toggle('selected');
+    }
+
+    function selectRole(card) {
+      document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    }
+
+    function goToStep2() {
+      const name = document.getElementById('inp-name').value.trim();
+      if (!name) {
+        alert('Isi nama panggilanmu dulu ya!');
+        return;
+      }
+      showScreen('step2-screen');
+    }
+
+    function timeToMinutes(timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(totalMins) {
+      const mins = ((totalMins % 1440) + 1440) % 1440;
+      const h = String(Math.floor(mins / 60)).padStart(2, '0');
+      const m = String(mins % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function calculateDailyTarget(profile, rhythm) {
+      // Dasar kebutuhan cairan berdasarkan berat badan (33 ml/kg)
+      let base = profile.weight * 33;
+
+      // Penyesuaian gender & usia
+      if (profile.gender === 'male') base += 200;
+      if (profile.age < 18) base -= 100;
+
+      // Penyesuaian iklim negara
+      if (['Indonesia', 'Malaysia', 'Singapura'].includes(profile.country)) {
+        base += 150;
+      }
+
+      // Penyesuaian aktivitas utama
+      const roleBonus = {
+        'Pelajar': 100,
+        'Mahasiswa': 150,
+        'Worker': 100,
+        'Atlet': 550
+      };
+      base += roleBonus[rhythm.role] || 100;
+
+      // Penyesuaian kebiasaan minuman selain air putih (kopi/teh/sweets)
+      if (profile.favoriteDrinks.includes('Kopi')) base += 150;
+      if (profile.favoriteDrinks.includes('Teh')) base += 100;
+      if (profile.favoriteDrinks.includes('Sweets')) base += 150;
+
+      // Bulatkan ke kelipatan 50 ml terdekat
+      return Math.max(1200, Math.round(base / 50) * 50);
+    }
+
+    function generateSmartSchedule(wakeTime, sleepTime, targetMl) {
+      const wakeM = timeToMinutes(wakeTime);
+      let sleepM = timeToMinutes(sleepTime);
+      if (sleepM <= wakeM) sleepM += 1440;
+
+      // Rentang aktif mulai 30 menit setelah bangun hingga 60 menit sebelum tidur
+      const startM = wakeM + 30;
+      const endM = Math.max(startM + 180, sleepM - 60);
+      const slots = 6;
+      const step = Math.floor((endM - startM) / (slots - 1));
+      const perSlotMl = Math.round((targetMl / slots) / 25) * 25;
+
+      const labels = [
+        'Hidrasi pagi setelah bangun',
+        'Fokus sesi pagi',
+        'Jeda siang / istirahat',
+        'Penyegar sore hari',
+        'Setelah aktivitas utama',
+        'Hidrasi ringan sebelum malam'
+      ];
+
+      const result = [];
+      for (let i = 0; i < slots; i++) {
+        result.push({
+          id: i + 1,
+          time: minutesToTime(startM + i * step),
+          ml: perSlotMl,
+          label: labels[i],
+          doneDate: ''
+        });
+      }
+      return result;
+    }
+
+    function finishSetup() {
+      const selectedDrinks = Array.from(document.querySelectorAll('#fav-drinks-group .chip-btn.selected'))
+        .map(el => el.getAttribute('data-drink'));
+
+      const selectedRoleEl = document.querySelector('#role-group .role-card.selected');
+      const role = selectedRoleEl ? selectedRoleEl.getAttribute('data-role') : 'Pelajar';
+
+      appState.profile = {
+        name: document.getElementById('inp-name').value.trim(),
+        age: Number(document.getElementById('inp-age').value) || 16,
+        gender: document.getElementById('inp-gender').value,
+        weight: Number(document.getElementById('inp-weight').value) || 52,
+        height: Number(document.getElementById('inp-height').value) || 160,
+        country: document.getElementById('inp-country').value,
+        favoriteDrinks: selectedDrinks
+      };
+
+      appState.rhythm = {
+        wakeTime: document.getElementById('inp-wake').value || '06:00',
+        sleepTime: document.getElementById('inp-sleep').value || '22:00',
+        role: role,
+        breaksCount: Number(document.getElementById('inp-breaks').value) || 2,
+        breakMinutes: Number(document.getElementById('inp-break-mins').value) || 45
+      };
+
+      appState.dailyTargetMl = calculateDailyTarget(appState.profile, appState.rhythm);
+      appState.schedule = generateSmartSchedule(
+        appState.rhythm.wakeTime,
+        appState.rhythm.sleepTime,
+        appState.dailyTargetMl
+      );
+      appState.onboarded = true;
+
+      saveState();
+      showScreen('today-screen');
+      renderAll();
+    }
+
+    function getTodayLogs() {
+      const key = getTodayKey();
+      if (!appState.logsByDate[key]) {
+        appState.logsByDate[key] = [];
+      }
+      return appState.logsByDate[key];
+    }
+
+    function getTodayTotalMl() {
+      return getTodayLogs().reduce((sum, item) => sum + item.ml, 0);
+    }
+
+    function addWater(ml, note = 'Air Putih') {
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      getTodayLogs().push({
+        time: timeStr,
+        ml: ml,
+        note: note
+      });
+      saveState();
+      renderAll();
+    }
+
+    function addCustomWater() {
+      const val = prompt('Masukkan jumlah air putih yang diminum (ml):', '300');
+      const ml = Number(val);
+      if (ml && ml > 0 && ml <= 3000) {
+        addWater(ml, 'Custom Air Putih');
+      }
+    }
+
+    function toggleScheduleSlot(slotId) {
+      const today = getTodayKey();
+      const slot = appState.schedule.find(s => s.id === slotId);
+      if (!slot) return;
+
+      if (slot.doneDate !== today) {
+        slot.doneDate = today;
+        addWater(slot.ml, `Jadwal ${slot.time}`);
+      } else {
+        slot.doneDate = '';
+        saveState();
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      if (!appState.onboarded) return;
+
+      const todayKey = getTodayKey();
+      const totalMl = getTodayTotalMl();
+      const targetMl = appState.dailyTargetMl;
+      const pct = Math.min(100, Math.round((totalMl / targetMl) * 100));
+
+      // Header & Ring
+      document.getElementById('dash-greeting').textContent = `Halo, ${appState.profile.name}!`;
+      document.getElementById('dash-sleep-info').textContent =
+        `Bangun ${appState.rhythm.wakeTime} • Tidur ${appState.rhythm.sleepTime}`;
+      document.getElementById('dash-role-badge').textContent =
+        `${appState.rhythm.role} (${appState.rhythm.breaksCount}x break)`;
+
+      document.getElementById('dash-pct').textContent = `${pct}%`;
+      document.getElementById('dash-ml').textContent = `${totalMl} / ${targetMl} ml`;
+
+      const circumference = 452.39;
+      const offset = circumference - (pct / 100) * circumference;
+      document.getElementById('progress-ring').style.strokeDashoffset = offset;
+
+      // Smart Tip
+      const favs = appState.profile.favoriteDrinks;
+      let tipText = `💡 Targetmu ${targetMl} ml disesuaikan dengan berat ${appState.profile.weight} kg dan jadwal tidur ${appState.rhythm.sleepTime}.`;
+      if (favs.length > 0) {
+        tipText += ` Karena kamu suka ${favs.join(' & ')}, pastikan imbangi dengan air putih ya!`;
+      }
+      document.getElementById('smart-tip').textContent = tipText;
+
+      // Schedule List
+      const schedContainer = document.getElementById('schedule-list');
+      schedContainer.innerHTML = appState.schedule.map(slot => {
+        const isDone = slot.doneDate === todayKey;
+        return `
+          <div class="schedule-item ${isDone ? 'done' : ''}">
+            <div>
+              <div class="sched-time">${slot.time} — ${slot.ml} ml</div>
+              <div class="sched-label">${slot.label}</div>
+            </div>
+            <button class="check-btn" onclick="toggleScheduleSlot(${slot.id})">
+              ${isDone ? '✓ Sudah' : 'Minum'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Weekly Chart
+      document.getElementById('chart-target-label').textContent = `Target: ${targetMl} ml`;
+      const chartContainer = document.getElementById('weekly-chart');
+      const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      let barsHtml = '';
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().split('T')[0];
+        const dayLogs = appState.logsByDate[key] || [];
+        const daySum = dayLogs.reduce((s, item) => s + item.ml, 0);
+        const heightPct = Math.min(100, Math.round((daySum / targetMl) * 100));
+        barsHtml += `
+          <div class="bar-col">
+            <div class="bar-val">${daySum > 0 ? daySum : ''}</div>
+            <div class="bar-fill" style="height: ${Math.max(6, heightPct)}%;"></div>
+            <div class="bar-day">${days[d.getDay()]}</div>
+          </div>
+        `;
+      }
+      chartContainer.innerHTML = barsHtml;
+
+      // Today Logs
+      const logs = getTodayLogs();
+      const logsContainer = document.getElementById('today-logs-list');
+      if (logs.length === 0) {
+        logsContainer.innerHTML = `<div style="font-size:12.5px; color:var(--muted);">Belum ada catatan minum hari ini.</div>`;
+      } else {
+        logsContainer.innerHTML = logs.slice().reverse().map(item => `
+          <div class="log-row">
+            <span><strong>${item.time}</strong> • ${item.note}</span>
+            <span style="color:var(--pink-600); font-weight:800;">+${item.ml} ml</span>
+          </div>
+        `).join('');
+      }
+
+      // Profile Summary
+      const favLabel = favs.length ? favs.join(', ') : 'Tidak ada';
+      document.getElementById('profile-summary-card').innerHTML = `
+        <strong style="font-size:15px; display:block; margin-bottom:8px;">${appState.profile.name} (${appState.profile.age} thn)</strong>
+        <div style="font-size:13px; color:var(--muted); line-height:1.7;">
+          • Tinggi / Berat: <strong>${appState.profile.height} cm / ${appState.profile.weight} kg</strong><br/>
+          • Negara: <strong>${appState.profile.country}</strong><br/>
+          • Minuman Favorit: <strong>${favLabel}</strong><br/>
+          • Tidur & Bangun: <strong>${appState.rhythm.sleepTime} – ${appState.rhythm.wakeTime}</strong><br/>
+          • Aktivitas & Break (9–5): <strong>${appState.rhythm.role} (${appState.rhythm.breaksCount}x / ${appState.rhythm.breakMinutes} mnt)</strong><br/>
+          • Target Harian: <strong>${appState.dailyTargetMl} ml / hari</strong>
+        </div>
+      `;
+    }
+
+    function editProfile() {
+      document.getElementById('inp-name').value = appState.profile.name;
+      document.getElementById('inp-age').value = appState.profile.age;
+      document.getElementById('inp-gender').value = appState.profile.gender;
+      document.getElementById('inp-weight').value = appState.profile.weight;
+      document.getElementById('inp-height').value = appState.profile.height;
+      document.getElementById('inp-country').value = appState.profile.country;
+      document.getElementById('inp-wake').value = appState.rhythm.wakeTime;
+      document.getElementById('inp-sleep').value = appState.rhythm.sleepTime;
+      document.getElementById('inp-breaks').value = appState.rhythm.breaksCount;
+      document.getElementById('inp-break-mins').value = appState.rhythm.breakMinutes;
+
+      document.querySelectorAll('#fav-drinks-group .chip-btn').forEach(btn => {
+        const d = btn.getAttribute('data-drink');
+        btn.classList.toggle('selected', appState.profile.favoriteDrinks.includes(d));
+      });
+
+      document.querySelectorAll('#role-group .role-card').forEach(card => {
+        const r = card.getAttribute('data-role');
+        card.classList.toggle('selected', r === appState.rhythm.role);
+      });
+
+      showScreen('step1-screen');
+    }
+
+    function exportDataJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `drink-buddy-backup-${getTodayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAllData() {
+      if (confirm('Yakin ingin menghapus semua profil dan riwayat minum?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    }
+
+    // Inisialisasi saat halaman dibuka
+    loadState();
+    if (appState.onboarded) {
+      showScreen('today-screen');
+      renderAll();
+    }
+  </script>
+</body>
+</html>
